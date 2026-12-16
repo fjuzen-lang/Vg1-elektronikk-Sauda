@@ -21,7 +21,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const DATA_DOC_REF = doc(db, 'ekom_platform', 'main_state_v1');
+const DATA_DOC_REF = doc(db, 'VG1_platform', 'main_state_v1');
 
 const ADMIN_CODE = '009026';
 
