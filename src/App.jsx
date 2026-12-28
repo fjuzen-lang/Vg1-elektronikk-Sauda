@@ -916,8 +916,8 @@ export default function App() {
               <Shield className="w-5 h-5 text-white" />
             </div>
             <div>
-              <div className="font-bold text-sm sm:text-base leading-tight">Elektronisk kommunikasjon</div>
-              <div className="text-xs text-slate-400">Vg2 Elenergi og ekom</div>
+              <div className="font-bold text-sm sm:text-base leading-tight">Elektroniske kretser og nettverk</div>
+              <div className="text-xs text-slate-400">Vg1 Elektro og datateknologi</div>
             </div>
           </button>
 
