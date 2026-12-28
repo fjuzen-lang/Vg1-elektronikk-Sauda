@@ -1024,7 +1024,7 @@ export default function App() {
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
               <div>
-                <h1 className="text-2xl font-bold text-slate-900">Fagoversikt – Elektronisk kommunikasjon</h1>
+                <h1 className="text-2xl font-bold text-slate-900">Fagoversikt – Elektronisk kretser og nettverk</h1>
                 <p className="text-slate-600 text-sm mt-1">
                   Velg et hovedemne nedenfor for å åpne fagstoff, presentasjoner, videoer og slutt-tester.
                 </p>
