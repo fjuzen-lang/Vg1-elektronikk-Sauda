@@ -425,7 +425,43 @@ export default function App() {
   const [autoGenCount, setAutoGenCount] = useState(5);
   const [editingTopicId, setEditingTopicId] = useState(null);
   const [topicDraft, setTopicDraft] = useState(null);
+async function compressClipboardImageToDataUrl(file, maxWidth = 720, quality = 0.55) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxWidth / bitmap.width);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
 
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+    return canvas.toDataURL('image/jpeg', quality);
+  }
+
+  async function handleContentPaste(e) {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+
+    const imageItem = Array.from(items).find((item) => item.type.startsWith('image/'));
+    if (!imageItem) return;
+
+    e.preventDefault();
+    const file = imageItem.getAsFile();
+    if (!file) return;
+
+    const dataUrl = await compressClipboardImageToDataUrl(file);
+    const textarea = e.target;
+    const start = textarea.selectionStart ?? (editDraft?.content || '').length;
+    const end = textarea.selectionEnd ?? (editDraft?.content || '').length;
+    const marker = `\n![bilde](${dataUrl})\n`;
+
+    const nextContent =
+      (editDraft?.content || '').slice(0, start) +
+      marker +
+      (editDraft?.content || '').slice(end);
+
+    setEditDraft((prev) => ({ ...prev, content: nextContent }));
+  }
   // Elev-test state
   const [quizAnswers, setQuizAnswers] = useState({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
@@ -1426,11 +1462,12 @@ export default function App() {
                 <div>
                   <label className="block text-sm font-semibold text-slate-800 mb-1">Fagstoff (tekst)</label>
                   <textarea
-                    rows={10}
+                   rows={10}
                     value={editDraft.content}
                     onChange={(e) => setEditDraft({ ...editDraft, content: e.target.value })}
+                    onPaste={handleContentPaste}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm leading-relaxed"
-                    placeholder="Skriv eller lim inn fagstoff her..."
+                    placeholder="Skriv eller lim inn fagstoff her... (Ctrl+V for skjermbilde)"
                   />
                 </div>
 
@@ -1722,8 +1759,26 @@ export default function App() {
                     Fagstoff
                   </h2>
 
-                  <div className="prose prose-slate max-w-none text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-                    {selectedSubtopic.content}
+                   <div className="prose prose-slate max-w-none text-slate-700 text-sm sm:text-base leading-relaxed space-y-3">
+                    {(selectedSubtopic.content || '').split(/(!\[[^\]]*\]\([^)]+\))/g).map((part, idx) => {
+                      const match = part.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+                      if (match) {
+                        return (
+                          <div key={idx} className="my-2">
+                            <img
+                              src={match[2]}
+                              alt={match[1] || 'Skjermbilde'}
+                              className="rounded-xl border border-slate-200 bg-slate-50 p-2 max-h-96 w-auto object-contain"
+                            />
+                          </div>
+                        );
+                      }
+                      return (
+                        <div key={idx} className="whitespace-pre-line">
+                          {part}
+                        </div>
+                      );
+                    })}
                   </div>
 
                   {selectedSubtopic.imageUrl && (
